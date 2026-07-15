@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>测测你是什么史前动物？🦕</title>
+<style>
+/* ========== 古生物博物馆主题 ========== */
+:root {
+  --bg: #2c1810;
+  --card: #3d2b1f;
+  --card-hover: #4a3628;
+  --amber: #d4a853;
+  --amber-glow: rgba(212,168,83,0.12);
+  --lava: #c1783b;
+  --bone: #f5e6d3;
+  --stone: #b8a088;
+  --muted: #8b7355;
+  --border: rgba(245,230,211,0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 20% 10%, rgba(212,168,83,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 90%, rgba(193,120,59,0.04) 0%, transparent 50%);
+  color: var(--bone);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  line-height: 1.6;
+}
+.app { width: 100%; max-width: 440px; position: relative; }
+
+/* ---- 页面 ---- */
+.page { display: none; animation: fadeIn 0.4s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes bounceIn {
+  0% { opacity: 0; transform: scale(0.5); }
+  60% { transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+
+	/* ========== 撒彩带庆祝效果 ========== */
+	.confetti-container {
+	  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+	  pointer-events: none; z-index: 9999; overflow: hidden;
+	}
+	.confetti-piece {
+	  position: absolute; top: -15px;
+	  animation: confettiFall linear forwards;
+	}
+	@keyframes confettiFall {
+	  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+	  80% { opacity: 0.7; }
+	  100% { transform: translateY(105vh) rotate(720deg) scale(0.2); opacity: 0; }
+	}
+
+/* ========== 首页 ========== */
+.home-card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 44px 28px 36px;
+  text-align: center;
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+}
+.home-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--lava), var(--amber));
+}
+.home-card .specimen-badge {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--amber);
+  border: 1px solid rgba(212,168,83,0.3);
+  padding: 4px 14px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+.home-card .hero-emoji { font-size: 88px; display: block; animation: float 3s ease-in-out infinite; margin-bottom: 8px; }
+	.home-card .hero-cover { width: 92%; max-width: 350px; height: auto; border-radius: 16px; display: block; margin: 0 auto 12px; animation: float 3s ease-in-out infinite; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+.home-card h1 {
+  font-size: 27px; font-weight: 900; margin-bottom: 4px;
+  background: linear-gradient(135deg, var(--amber), #f7c948);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.home-card .subtitle { color: var(--stone); font-size: 14px; margin-bottom: 12px; }
+.home-card .tag-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 26px; }
+.home-card .tag {
+  background: rgba(255,255,255,0.04); padding: 5px 14px; border-radius: 20px;
+  font-size: 12px; color: var(--stone); border: 1px solid rgba(255,255,255,0.06);
+}
+.btn {
+  display: inline-block; padding: 15px 44px; border-radius: 30px; font-size: 17px;
+  font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--amber), #f7c948);
+  color: #2c1810; box-shadow: 0 8px 32px rgba(212,168,83,0.3);
+}
+.btn-primary:hover { box-shadow: 0 12px 40px rgba(212,168,83,0.45); transform: translateY(-1px); }
+.btn-outline {
+  background: transparent; border: 2px solid rgba(255,255,255,0.15);
+  color: var(--bone); margin-top: 10px; padding: 10px 28px; font-size: 14px;
+}
+.btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+	/* 实时人数计数器 */
+	.live-counter { font-size: 12px; color: var(--muted); margin-top: 14px; letter-spacing: 0.5px; animation: pulse-counter 2s ease-in-out infinite; }
+	@keyframes pulse-counter { 0%,100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+/* ========== 进度条 ========== */
+.progress-wrap { margin-bottom: 18px; }
+.progress-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--stone); margin-bottom: 6px; }
+.progress-stage { color: var(--amber); font-weight: 600; }
+.progress-bar { width: 100%; height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+.progress-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--lava));
+  transition: width 0.5s ease;
+}
+
+/* ========== 答题页 ========== */
+.question-card {
+  background: var(--card); border-radius: 20px; padding: 30px 22px 28px;
+  border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.question-num {
+  font-size: 12px; color: var(--amber); font-weight: 700;
+  letter-spacing: 3px; margin-bottom: 10px;
+}
+.question-text { font-size: 19px; font-weight: 700; line-height: 1.55; margin-bottom: 22px; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: block; width: 100%; text-align: left; padding: 15px 18px;
+  border-radius: var(--radius-sm); font-size: 15px; font-weight: 500; cursor: pointer;
+  border: 1.5px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.02);
+  color: var(--bone); transition: all 0.2s; line-height: 1.45;
+  font-family: inherit;
+}
+.option-btn:hover { border-color: var(--amber); background: var(--amber-glow); }
+.option-btn:active { transform: scale(0.98); background: rgba(212,168,83,0.2); }
+.option-btn .opt-letter {
+  display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center;
+  border-radius: 50%; background: rgba(255,255,255,0.06); font-size: 12px;
+  font-weight: 700; margin-right: 10px; color: var(--stone); flex-shrink: 0;
+}
+
+/* ========== 结果页 ========== */
+.result-card {
+  background: var(--card); border-radius: 20px; padding: 32px 22px 28px;
+  text-align: center; border: 1px solid var(--border);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  position: relative; overflow: hidden;
+}
+.result-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--lava), var(--amber));
+}
+/* 标本标签 */
+.specimen-label {
+  display: inline-block; font-size: 10px; letter-spacing: 3px; color: var(--amber);
+  border: 1px solid rgba(212,168,83,0.3); padding: 3px 12px; border-radius: 20px;
+  margin-bottom: 12px; text-transform: uppercase;
+}
+/* 动物头部 */
+.result-animal { font-size: 96px; display: block; animation: bounceIn 0.7s ease; margin-bottom: 2px; }
+.result-animal-img {
+  width: 160px; height: 160px; border-radius: 20px; object-fit: cover;
+  margin: 0 auto 8px; animation: bounceIn 0.7s ease; background: rgba(255,255,255,0.03);
+}
+.result-name {
+  font-size: 32px; font-weight: 900;
+  background: linear-gradient(135deg, var(--amber), #f7c948);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 2px;
+}
+.result-era { font-size: 13px; color: var(--stone); margin-bottom: 14px; letter-spacing: 1px; }
+	.result-rarity { background: linear-gradient(135deg, rgba(212,168,83,0.08), rgba(193,120,59,0.06)); border: 1px solid rgba(212,168,83,0.2); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; text-align: center; }
+	.rarity-line { font-size: 13px; color: var(--stone); margin-bottom: 8px; letter-spacing: 1px; }
+	.rarity-pct { color: var(--amber); font-weight: 900; font-size: 20px; }
+	.soul-line { font-size: 14px; color: #e8d5b0; font-weight: 600; line-height: 1.6; font-style: italic; }
+	.charm-block { background: linear-gradient(135deg, rgba(193,120,59,0.06), rgba(212,168,83,0.04)); border: 1px solid rgba(193,120,59,0.15); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; text-align: left; }
+	.charm-label { font-size: 11px; color: var(--amber); font-weight: 700; letter-spacing: 2px; margin-bottom: 8px; text-transform: uppercase; }
+	.charm-text { font-size: 14px; line-height: 1.7; color: #ccc; }
+
+/* 金句卡片 —— 截图传播核心 */
+.mantra-card {
+  background: linear-gradient(135deg, rgba(212,168,83,0.1), rgba(193,120,59,0.08));
+  border: 1px solid rgba(212,168,83,0.2); border-radius: 14px;
+  padding: 20px 18px; margin-bottom: 20px; position: relative;
+}
+.mantra-card .quote-mark {
+  position: absolute; top: -12px; left: 16px;
+  font-size: 36px; color: var(--amber); opacity: 0.5; line-height: 1;
+}
+.mantra-card .mantra-text {
+  font-size: 18px; font-weight: 700; line-height: 1.6;
+  color: var(--bone); font-style: italic;
+}
+.mantra-card .mantra-vibe {
+  font-size: 12px; color: var(--stone); margin-top: 8px;
+  display: flex; align-items: center; gap: 6px; justify-content: center;
+}
+.mantra-card .mantra-vibe .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--amber); }
+
+/* 雷达图 */
+.radar-section { margin-bottom: 20px; }
+.radar-title { font-size: 13px; color: var(--stone); margin-bottom: 10px; letter-spacing: 2px; }
+.radar-svg { max-width: 260px; margin: 0 auto; display: block; }
+
+/* 描述区 */
+.desc-block {
+  text-align: left; background: rgba(255,255,255,0.02);
+  border-radius: var(--radius-sm); padding: 16px; margin-bottom: 14px;
+}
+.desc-block .desc-label {
+  font-size: 11px; color: var(--amber); font-weight: 700;
+  letter-spacing: 2px; margin-bottom: 6px; text-transform: uppercase;
+}
+.desc-block .desc-text { font-size: 14px; line-height: 1.7; color: #ccc; }
+
+/* 关系行 */
+.relation-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.relation-item {
+  flex: 1; background: rgba(255,255,255,0.02); border-radius: var(--radius-sm);
+  padding: 14px 12px; text-align: center;
+}
+.relation-item .rel-icon { font-size: 32px; display: block; margin-bottom: 4px; }
+.relation-item .rel-label { font-size: 10px; color: var(--stone); letter-spacing: 2px; margin-bottom: 4px; }
+.relation-item .rel-name { font-size: 15px; font-weight: 700; color: var(--bone); }
+.relation-item .rel-reason { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+/* 展开区 */
+.expand-block { margin-bottom: 14px; }
+.expand-block summary {
+  font-size: 13px; color: var(--stone); cursor: pointer; padding: 10px 14px;
+  background: rgba(255,255,255,0.02); border-radius: var(--radius-sm);
+  letter-spacing: 1px; list-style: none;
+}
+.expand-block summary::-webkit-details-marker { display: none; }
+.expand-block summary::after { content: ' ▸'; font-size: 11px; }
+.expand-block[open] summary::after { content: ' ▾'; }
+.expand-block .expand-content {
+  font-size: 14px; line-height: 1.7; color: #bbb;
+  padding: 12px 14px; background: rgba(255,255,255,0.01); border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+/* 分享区 */
+.share-section { margin-top: 22px; text-align: center; }
+.share-section .share-hint { font-size: 13px; color: var(--stone); margin-bottom: 10px; }
+.btn-share {
+  background: linear-gradient(135deg, #25d366, #128c7e); border: none;
+  color: #fff; box-shadow: 0 6px 20px rgba(37,211,102,0.25);
+}
+.btn-share:hover { box-shadow: 0 10px 28px rgba(37,211,102,0.4); }
+.link-row { display: flex; gap: 8px; margin-top: 10px; }
+.link-row input {
+  flex: 1; padding: 10px 14px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04);
+  color: var(--bone); font-size: 12px; outline: none; font-family: inherit;
+}
+.link-row button {
+  padding: 10px 18px; border-radius: 20px; border: none;
+  background: var(--lava); color: #fff; font-weight: 700; font-size: 13px;
+  cursor: pointer; white-space: nowrap; font-family: inherit;
+}
+
+@media (max-width: 380px) {
+  .home-card { padding: 32px 16px; }
+  .home-card .hero-cover { width: 90%; max-width: 260px; height: auto; }
+	  .home-card .hero-emoji { font-size: 64px; }
+  .home-card h1 { font-size: 23px; }
+  .question-text { font-size: 17px; }
+  .result-animal { font-size: 76px; }
+  .result-name { font-size: 26px; }
+  .mantra-card .mantra-text { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ==================== 首页 ==================== -->
+<div class="page active" id="page-home">
+  <div class="home-card">
+    <div class="specimen-badge">🦴 古生物研究所 · 第 2024 号标本档案</div>
+    <img src="2222.png" alt="史前动物测试" class="hero-cover">
+    <h1>测测你是什么史前动物？</h1>
+    <p class="subtitle">20道题 · 6维人格测算 · 20种远古生物等着认领你</p>
+    
+    <button class="btn btn-primary" onclick="startQuiz()">🔍 开始挖掘你的远古真身</button>
+	    <p class="live-counter" id="live-counter">👁️ 正在连接古生物数据库...</p>
+
+  </div>
+</div>
+
+<!-- ==================== 答题页 ==================== -->
+<div class="page" id="page-quiz">
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="progress-label"><span class="progress-stage" id="progress-stage">社交电量</span> · 第 1 / 20 题</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="question-card" id="question-card"></div>
+</div>
+
+<!-- ==================== 结果页 ==================== -->
+<div class="page" id="page-result">
+  <div class="result-card" id="result-card"></div>
+  <div class="share-section">
+    <p class="share-hint">📢 截图你的金句，发朋友圈 / 小红书！</p>
+    <button class="btn btn-share" onclick="shareResult()">📤 分享给朋友</button>
+    <div class="link-row">
+      <input type="text" id="share-link" readonly placeholder="网页链接">
+      <button onclick="copyLink()">复制链接</button>
+    </div>
+    <button class="btn btn-outline" onclick="restartQuiz()">🔄 再测一次</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+// =============================================================================
+// 🦴  配  置  区  ——  20种动物 + 20道题 + 6维度测算
+// =============================================================================
+
+const DIMS = ['attack','social','adapt','crisis','action','disguise'];
+const DIM_LABELS = {
+  attack: '攻击性', social: '社交欲', adapt: '适应力',
+  crisis: '危机感', action: '行动力', disguise: '伪装度'
+};
+const STAGES = [
+  { name:'社交电量与边界防线', range:[0,5] },
+  { name:'精神内耗与危机防御', range:[5,10] },
+  { name:'混乱生活中的自救姿态', range:[10,15] },
+  { name:'自我认知与终极欲望', range:[15,20] }
+];
+
+// ---- 20种史前动物 ----
+const ANIMALS = [
+  {
+    id:'dunkleosteus', name:'邓氏鱼', latin:'Dunkleosteus', era:'泥盆纪（3.8亿年前）', rarity:'1.2%', soulPraise:'在这个所有人都在疯狂内耗的时代，你拥有最令人嫉妒的顶级松弛感——因为真正的强者，从来不需要靠虚张声势来证明自己。', charm:'别人以为你在躺平，其实你只是在降维打击。你不屑于参与无意义的内卷，你的每一次"摸鱼"，都是因为你的实力足以让你游刃有余。',
+    emoji:'🐟', image:'',
+    mantra:'卷赢了又怎样，泥盆纪我就想通了，还不是会灭绝。',
+    vibe:'精神退休、反内卷、顶级强者的终极松弛',
+    radar:{ attack:9, social:2, adapt:4, crisis:1, action:3, disguise:8 },
+    portrait:'你拥有全场最顶级的实力，却配上了全场最省电的灵魂。你不是没有能力，你只是觉得"不至于"。在朋友圈里，你是那个平时不怎么发言，但只要一开口就能精准吐槽、一针见血的"冷场/控场大师"。你深谙大智若愚的真谛，绝不为无意义的事情浪费一丁点社交电量。你的人生信条是：只要我没有道德，别人就没办法道德绑架我。',
+    funFact:'邓氏鱼其实没有牙齿！它嘴里那两排看起来像断头台一样的"神兵利器"，其实是头甲骨骼延伸出来的锋利骨板。而且因为吃东西太狼吞虎咽，它们经常消化不良——古生物学家在化石旁边发现了大量"恐龙时代呕吐物化石"。',
+    theater:'周末下午两点，朋友群里为了去哪家网红店排队吵得不可开交。奇虾已经做好了18页攻略，恐爪龙在疯狂艾特所有人。而你，正躺在床上，手机静音，半睁着一只眼看着群聊，心里毫无波澜甚至有点想笑。你默默起床给自己点了个外卖，备注"放门口就行，别敲门"。直到下午五点，你才在群里发了一个熊猫头表情包："哦，我刚醒，你们玩得开心。"',
+    soulMate:'猛犸象', soulMateReason:'它会默默帮你挡掉所有尴尬的社交，你负责在它被欺负时一巴掌把对方拍飞',
+    avoid:'奇虾', avoidReason:'它会一直试图用"年轻人要充满激情"的鸡血来污染你纯净的摆烂灵魂'
+  },
+  {
+    id:'anomalocaris', name:'奇虾', latin:'Anomalocaris', era:'寒武纪（5.2亿年前）', rarity:'0.7%', soulPraise:'你是永远能在死水中掀起波澜的开拓者，这个世界正是因为有你这样拒绝平庸的灵魂，才没有停止进化。', charm:'你的野心和行动力极其耀眼。当别人还在抱怨环境时，你已经进化出了新的武器。你身上那种"永远热泪盈眶，永远要争第一"的生命力，简直性感到了极点。',
+    emoji:'🦐', image:'',
+    mantra:'地球第一个醒来的灵魂，不为了向谁证明，只为了把这世界活个痛快。',
+    vibe:'少年感、探索欲、拒绝平庸的生命力',
+    radar:{ attack:8, social:6, adapt:9, crisis:10, action:10, disguise:2 },
+    portrait:'你是那种永远在探索生活边界的人。你的字典里没有"无聊"两个字，只有"下一个玩什么"。你拥有极强的行动力和好奇心，今天学滑板，明天研究做咖啡，后天又想去考个潜水证。你讨厌一成不变的死水生活，哪怕是去吃顿饭，你也一定要点没尝过的"创新菜"。你身上的光芒来自于你对世界未减退的少年感，你不是在折腾，你是在热烈地活着。',
+    funFact:'奇虾虽然是寒武纪的终极霸主，但最新研究发现，它那看起来很吓人的圆形嘴巴其实非常软，根本咬不动当时有硬壳的三叶虫。它大概率只能吃一些软绵绵的无脊椎小虫子——原来初代卷王，其实是个"嘴硬心软"的吃软饭选手。',
+    theater:'周五晚上十一点，大家都在高呼"终于可以躺下了"。奇虾的微信步数已经破了两万，它正在Livehouse里跟着节奏蹦迪，顺便在小红书上更新了《本市最全夜生活小众打卡指南》。蹦完迪，它又在群里发消息："家人们，明天早上六点有人去爬山看日出吗？我车里还有三个空位！"群里一片死寂，只有邓氏鱼在凌晨三点回复了一个"？"。',
+    soulMate:'恐爪龙', soulMateReason:'它能完美跟上你所有的奇思妙想，并且在现场帮你把气氛烘托到顶点',
+    avoid:'渡渡鸟', avoidReason:'你和它说话就像一拳打在棉花上，它那无欲无求的态度能让你瞬间抓狂'
+  },
+  {
+    id:'trilobite', name:'三叶虫', latin:'Trilobita', era:'寒武纪-二叠纪（存活了3亿年）', rarity:'3.8%', soulPraise:'千万不要低估「普通」的力量，你拥有最高级的生存智慧，能在任何时代的风浪中稳稳当当地笑到最后。', charm:'你不做刺目的阳光，只做温润的流水。你超强的适应力和不争不抢的性格，让你成为了所有圈子里最让人安心的存在。活得久、活得稳，本身就是一种了不起的才华。',
+    emoji:'🪨', image:'',
+    mantra:'戴最硬的石英墨镜，看最淡的人间大戏。活得久，就是对这世界最体面的反击。',
+    vibe:'情绪稳定、NPC的快乐、冷眼旁观的智慧',
+    radar:{ attack:2, social:7, adapt:8, crisis:4, action:4, disguise:3 },
+    portrait:'你是朋友圈里的"万能背景板"和"金牌吃瓜群众"。你没有太大的野心，也不想拯救世界，你只想在自己的小小舒适圈里安安静静地当一个快乐的普通人。你最厉害的超能力是"情绪极其稳定"——世界毁灭了？没关系，我先把我这集动漫看完。不争不抢，反而让你成为了所有人最愿意倾诉、觉得最没有防备感的温暖存在。',
+    funFact:'三叶虫的眼睛非常神奇，它们的晶状体不是由软组织构成的，而是由方解石（也就是石头/水晶）构成的。这意味着它们一辈子都在戴着一副"天然石英墨镜"看世界，物理意义上的"冷眼旁观"。',
+    theater:'朋友们在群里因为某个八卦、某种观点吵得不可开交，甚至开始上升到人生哲学。三叶虫默默地看着，既不站队，也不劝架。它一边吃着薯片，一边用方解石墨镜般的视角观察着这一切，最后在群里发了一张"大家不要再打啦，要打去练舞室打"的搞笑表情包，瞬间化干戈为玉帛。',
+    soulMate:'猛犸象', soulMateReason:'它会给你最真诚、最温暖的关怀，而你也会用最稳定的情绪治愈它的敏感',
+    avoid:'霸王龙', avoidReason:'它太喜欢当主角和发号施令了，这会严重打扰你当一个快乐NPC的清净'
+  },
+  {
+    id:'t-rex', name:'霸王龙', latin:'Tyrannosaurus rex', era:'白垩纪晚期（6800万年前）', rarity:'1.3%', soulPraise:'你带着天生的王者气场，却又藏着让人想亲近的可爱软肋，这种绝妙的反差感让你在任何人群中都闪闪发光。', charm:'太完美的人容易让人有距离感，但你不一样。你能在前一秒杀伐果断，下一秒又因为搞不定一件小事而暴躁。这种"凶猛又笨拙"的真实感，让你拥有了极高的个人魅力。',
+    emoji:'🦖', image:'',
+    mantra:'我可以单枪匹马拯救世界，但现在，谁来帮我拧个瓶盖？',
+    vibe:'傲娇反差萌、外刚内柔、渴望被照顾的小心思',
+    radar:{ attack:10, social:6, adapt:3, crisis:5, action:8, disguise:7 },
+    portrait:'你出场时自带BGM，有一种让人不敢轻易惹你的强大气场。你自尊心极强，喜欢掌控自己的生活，讨厌失控的感觉。但实际上，你是个超级"傲娇"——表面上冷酷无情、生人勿近，背地里却会因为看了一部宠物电影哭湿一整包纸巾。你的"手短"代表了你在某些生活琐事上的无能（比如经常迷路、打不开瓶盖），这种"顶级强者"与"生活白痴"的反差让你在朋友眼里可爱得要命。',
+    funFact:'霸王龙不仅手短，而且其实根本不会跑。生物力学研究表明，霸王龙如果真的奔跑起来，它那巨大的体重会直接让它的腿骨碎裂。所以它在白垩纪其实是个"竞走冠军"，时速最多20公里，全靠大步流星的"优雅漫步"来捕猎。',
+    theater:'霸王龙冷着一张脸走在街上，戴着墨镜，浑身散发着"别惹我，今天心情不好"的气场。路过的恐爪龙吓得往旁边缩了缩。然而，霸王龙之所以冷脸，是因为它刚刚在奶茶店点单时，因为"手短"没够到柜台上的吸管，而它又不好意思开口问店员要，现在正在心里疯狂纠结、疯狂emo。回到家，它立刻卸下防备，抱着猫咪用最夹子音的声音："小咪咪，今天想不想妈妈呀～"',
+    soulMate:'甲龙', soulMateReason:'它那坚固的铠甲能容纳你所有的傲娇与小脾气，默默陪在你身边',
+    avoid:'巨齿鲨', avoidReason:'两个人都太想当掌控者了，一碰面就是火星撞地球，谁也不肯低头'
+  },
+  {
+    id:'mammoth', name:'猛犸象', latin:'Mammuthus primigenius', era:'冰河时期（约500万-4000年前）', rarity:'2.0%', soulPraise:'在冰冷的现代钢铁森林里，你真诚而柔软的心是绝对的稀缺品，你用温柔为身边的人撑起了一座永不结冰的避风港。', charm:'你的共情能力是你最强大的魔法。你从不吝啬给予别人温暖，你的存在本身，就是对这个越来越冷漠的世界最好的一次反击。',
+    emoji:'🦣', image:'',
+    mantra:'世界再冷，我也想用最笨拙的真诚，去捂热每一个路过我的灵魂。',
+    vibe:'人间小火炉、纯爱战士、用温柔对抗世界',
+    radar:{ attack:3, social:9, adapt:5, crisis:4, action:5, disguise:1 },
+    portrait:'你是这个功利时代里少有的"真诚主义者"。你对人没有防备，总是习惯性地去照顾、温暖身边的每一个人。朋友emo了，你比他还急；朋友谈恋爱了，你比他还甜。你记得大家所有的喜好、生日和敏感点。你不是不懂这个世界的险恶，你只是选择用最温柔的方式去对抗冰冷。你是那个能让冰河时代融化的存在。',
+    funFact:'猛犸象是高度社会化的动物，但年轻的雄性猛犸象在青春期时会被妈妈无情地赶出象群。这些没有社会经验的"大小伙子"会聚在一起组成"单身汉俱乐部"，因为没有长辈管教，它们经常会做出各种愚蠢的行为，比如因为逞能而掉进泥潭或冰裂缝里。',
+    theater:'深夜十二点，渡渡鸟在朋友圈发了一句："唉，算了。"猛犸象看到后，雷达瞬间拉响。它立刻私聊过去，发了十几条长语音，从人生哲学分析到情感心理学，甚至还帮渡渡鸟点了一杯热牛奶外卖。第二天一早，猛犸象黑着眼圈问渡渡鸟："昨晚没事吧？"渡渡鸟揉着眼睛："啊？昨晚我只是打游戏输了，发完朋友圈就睡着了，牛奶很好喝，谢谢你！"猛犸象憨厚一笑："你没事就好。"',
+    soulMate:'三叶虫', soulMateReason:'它那稳定的情绪能稳稳接住你所有的敏感与热情，给你最踏实的安全感',
+    avoid:'异特龙', avoidReason:'它是个绝对的独行侠，你的热情和关心只会被它当成"越界"的负担'
+  },
+  {
+    id:'saber-tooth', name:'剑齿虎', latin:'Smilodon', era:'冰河时期（约250万-1万年前）', rarity:'2.1%', soulPraise:'你用最锋利的獠牙保护着最柔软的内心，懂你的人自然会明白，你所有的张牙舞爪，其实都是对这个世界深沉的在意。', charm:'你的"凶"只是一种自我保护的结界。你比任何人都重感情，也比任何人都害怕受伤。当你愿意在某个人面前收起剑齿、露出肚皮时，那种反差的温柔是致命的。',
+    emoji:'🐯', image:'',
+    mantra:'我张牙舞爪地防备世界，只是为了在倒下时，能精准地倒进你怀里。',
+    vibe:'傲娇细节控、极度护短、只对特定人展现的温柔',
+    radar:{ attack:8, social:5, adapt:4, crisis:8, action:7, disguise:9 },
+    portrait:'你看起来是个不好惹的"狠角色"，说话直接、眼神犀利，甚至有点毒舌。但实际上，你把所有的温柔都藏在细节里。你是个典型的"护短狂魔"，自己人怎么吐槽都行，但要是外人敢欺负你的朋友，你绝对第一个冲上去把对方撕成碎片。你用高冷的外表保护着自己极度敏感和脆弱的内心，只有真正走进你心里的人，才能看到你像猫咪一样打滚撒娇的一面。',
+    funFact:'剑齿虎那两颗长达28厘米、威风凛凛的"大剑齿"，其实非常脆弱。因为太长太薄，它们不能用来咬骨头，否则极易折断。所以剑齿虎吃肉时非常挑剔，只敢用后面的大牙小心翼翼地啃食，生怕把自己的"门面招牌"给磕坏了。',
+    theater:'聚会上，有不熟的人开玩笑越界，让气氛变得十分尴尬。剑齿虎冷笑一声，用极度优雅又致命的语言，三言两语就把对方怼得面红耳赤、当场闭嘴。朋友在旁边暗爽，剑齿虎却只是淡淡地喝了口饮料："无聊。"然而一回到家，剑齿虎就忍不住抱住猛犸象开始疯狂复盘："我刚才是不是太凶了？大家会不会觉得我是个怪人？我是不是把聚会搞砸了？"',
+    soulMate:'猛犸象', soulMateReason:'只有它能看穿你"大剑齿"底下的脆弱，给你最温柔的摸头杀',
+    avoid:'恐爪龙', avoidReason:'它是个自来熟的直肠子，经常在不知不觉中踩到你敏感的防线，让你瞬间炸毛'
+  },
+  {
+    id:'archaeopteryx', name:'始祖鸟', latin:'Archaeopteryx', era:'侏罗纪（1.5亿年前）', rarity:'1.6%', soulPraise:'你拒绝被单一的标签定义，能在不同领域间自由穿梭，这种永远对世界保持好奇的生命力，比任何"精通"都更迷人。', charm:'你的人生不是一条单行道，而是一个游乐场。你什么都愿意尝试，什么都能玩出花样。你的广阔视野和有趣灵魂，让你永远不会成为一个无聊的大人。',
+    emoji:'🐦', image:'',
+    mantra:'飞得不高，摔得挺响。但与其在地上安全一辈子，我宁愿去天上摔个屁股墩。',
+    vibe:'斜杠青年、勇敢试错、三分钟热度但也热烈过',
+    radar:{ attack:3, social:6, adapt:9, crisis:6, action:7, disguise:4 },
+    portrait:'你的人生理念是："人只活一次，为什么不把各种体验卡都刷一遍？"你是典型的"斜杠青年"，兴趣广泛得像个百科全书。你学过尤克里里、报过陶艺班、研究过塔罗牌、甚至还自学过剪辑。虽然你经常三分钟热度，但这正是你生命的活力所在。你拒绝被定义，也拒绝被任何单一的标签束缚。你那笨拙但勇敢的"滑翔"，比那些永远不敢起飞的生物要酷得多。',
+    funFact:'始祖鸟虽然有羽毛和翅膀，但它其实不怎么会飞。因为胸骨没有龙骨突，它无法进行强有力的拍打，所以它在侏罗纪的生活基本就是：爬到树上，然后像风筝一样笨拙地滑翔下来，降落时还经常摔个屁股墩。',
+    theater:'始祖鸟的社交平台主页极其精彩：周一在分享自己烤的法式软欧包，周三在发自己用iPad画的插画，周五在晒滑板摔青的膝盖，周日晚上又开始研究"如何用AI写一首流行歌"。朋友问它："你学这么多，以后打算靠哪个吃饭？"始祖鸟眨眨眼睛："我为什么要靠它们吃饭？我靠它们开心！"',
+    soulMate:'水龙兽', soulMateReason:'它同样拥有超强的适应力和生命力，能完美理解并支持你所有的瞎折腾',
+    avoid:'巨齿鲨', avoidReason:'它那种"一辈子只专注做一件事并做到极致"的极端效率主义，会让你感到窒息和无趣'
+  },
+  {
+    id:'quetzalcoatlus', name:'风神翼龙', latin:'Quetzalcoatlus', era:'白垩纪晚期（6800万年前）', rarity:'0.4%', soulPraise:'你拥有不被世俗洪流裹挟的清醒，永远能站在更高处俯瞰生活的本质，你的沉默里藏着最高级的智慧。', charm:'你有一种"遗世而独立"的清冷气质。你早就看透了社交场上的弯弯绕绕，只是懒得拆穿。你把精力都留给了自己，这种极高的精神边界感，让人觉得你神秘又高级。',
+    emoji:'🦅', image:'',
+    mantra:'站得比谁都高，活得比谁都轻。人间的喧嚣，我只在云端看个热闹。',
+    vibe:'高维松弛感、清冷感、高质量独处',
+    radar:{ attack:4, social:2, adapt:6, crisis:5, action:4, disguise:6 },
+    portrait:'你拥有一种超越同龄人的"神仙视角"。你站得高、看得远，能一眼看穿很多事情的本质和社交场合里的虚伪面具。但你绝不主动戳破，也懒得参与其中。你享受独处，觉得人际交往中的弯弯绕绕极其消耗能量。在别人为了蝇头小利抢得头破血流的时候，你已经扇扇翅膀飞到云端去享受高品质的孤独了。你身上那股清冷、高级的松弛感，是别人模仿不来的。',
+    funFact:'风神翼龙虽然是史上最大的飞行动物，站起来像一栋小楼，但它的骨骼是中空的，全身重量居然只有200公斤左右（相当于三个成年男子）。因为太轻了，它在地面上行走时，风稍微大一点，它就得小心自己别被吹跑。',
+    theater:'朋友们在KTV里疯狂嘶吼、摇骰子、互相敬酒。风神翼龙坐在最角落的沙发上，手里端着一杯温水，脸上挂着礼貌而慈祥的微笑，静静地看着这一切。它的灵魂其实已经飘到了外太空，正在思考"如果宇宙是多元的，那我现在在哪个时空"。聚会结束，大家纷纷感慨今天好累，风神翼龙微微一笑，打车回家，在微信草稿箱里写下了一首极具禅意的现代诗。',
+    soulMate:'邓氏鱼', soulMateReason:'你们是那种即使坐在一起两个小时一句话不说也不会尴尬的顶级灵魂伴侣',
+    avoid:'奇虾', avoidReason:'它那永无止境的折腾和"来啊一起嗨啊"的强迫社交，会让你想立刻飞回巢穴封锁自己'
+  },
+  {
+    id:'ankylosaurus', name:'甲龙', latin:'Ankylosaurus', era:'白垩纪（约7000万-6600万年前）', rarity:'2.6%', soulPraise:'你为自己打造了最完美的结界，不讨好、不盲从，能在喧嚣中守住自己的绝对领域，这是一种极其强大的自我内核。', charm:'别人害怕被孤立，而你享受孤独。你不去评判别人，也不允许别人打扰你。你在这个吵闹的世界里，成功活成了一座自给自足、坚不可摧的岛屿。',
+    emoji:'🛡️', image:'',
+    mantra:'尾锤千斤重，脑壳空无一物。只要我足够宅，这世界的焦虑就砸不穿我的甲壳。',
+    vibe:'终极宅神、物理防杠、简单快乐的低智商美学',
+    radar:{ attack:2, social:1, adapt:5, crisis:3, action:2, disguise:2 },
+    portrait:'你把"不要打扰我"写在了全身上下。你给自己建造了一个坚不可摧的"物理防御罩"——家。对你来说，世界上最美妙的声音是外卖员敲门后离去的脚步声，最幸福的时刻是把手机调成勿扰模式躺在床上的那一刻。你没有任何攻击性，也懒得和人争论。你的态度是："你是对的，你都对，但我不想听，我要去睡觉了。"这种无欲则刚的态度，反而让你活得最安全、最滋润。',
+    funFact:'甲龙的尾巴末端有一个重达几十公斤的巨大骨锤，一锤就能把霸王龙的腿骨砸碎。然而这么暴力的装备下，甲龙却有一颗极其软萌的心：它是个纯粹的素食主义者，而且脑容量非常小，智商不高，每天的生活就是傻乎乎地低头找小叶子吃。',
+    theater:'周六早上，甲龙醒来，看到手机上有三个未接来电和十几条微信。它面无表情地划掉通知，翻了个身，抱紧了自己的大被子（它的铠甲）。在脑海里迅速规划了今天的"甲龙完美一日游"：从床头移动到电脑前，打四个小时游戏；中午点一份超大份的沙拉（吃草）；下午躺在沙发上边晒太阳边刷剧。至于那些社交消息？"周一再回吧，周末的我是不属于这个世界的。"',
+    soulMate:'风神翼龙', soulMateReason:'它懂你的边界感，绝不会无端闯入你的舒适圈，你们只在需要的时候隔空致意',
+    avoid:'猛犸象', avoidReason:'它那无微不至、甚至有点黏人的关心，会让你觉得自己的"壳"被入侵了'
+  },
+  {
+    id:'deinonychus', name:'恐爪龙', latin:'Deinonychus', era:'白垩纪早期（约1.15亿-1.08亿年前）', rarity:'1.5%', soulPraise:'你是天生的破冰者和粘合剂，拥有让所有人愿意向你靠拢的奇妙魔力，有你在的地方，永远不会缺少光和热。', charm:'你的情商极高，懂得照顾每个人的情绪。你不是那种高高在上的独裁者，而是能激发所有人潜能的领航员。和你一起做事，是一件让人极度舒适的事情。',
+    emoji:'🐔', image:'',
+    mantra:'一个人走得快，但一群人蹦迪才够嗨。有我在的地方，绝不让任何一个灵魂落单。',
+    vibe:'聚会气氛组、重情重义、团队的核心黏合剂',
+    radar:{ attack:7, social:9, adapt:7, crisis:7, action:9, disguise:3 },
+    portrait:'你是团队里不可或缺的"灵魂人物"和"开心果"。你拥有极高的情商和协调能力，能够一眼看出谁在尴尬、谁在落单，并用最自然的方式把大家拉进同一个电波里。你讨厌孤军奋战，最享受和朋友们一起为了同一个目标而努力的过程。你脚上的"大爪子"是你坚定的原则——平时嘻嘻哈哈，但谁要是敢动你的朋友，你绝对会给他致命一击。',
+    funFact:'恐爪龙因为脚上那只像弹簧刀一样的巨大镰刀爪而闻名。但最新的模拟研究发现，这只爪子其实不适合用来割开猎物的皮肉（太钝了）。它们其实是像现代的鹰一样，用这只爪子牢牢地把猎物"钉"在地上，然后疯狂拍打翅膀来保持平衡，活像一只在蹦迪的大公鸡。',
+    theater:'朋友们组织桌游聚会，刚开始大家都有点拘束。恐爪龙立刻上线，开始疯狂输出表情包，主动玩梗，自黑暖场，三分钟内就让现场充满了欢声笑语。它不仅能照顾到每个人的情绪，还能在游戏结束时贴心地帮大家点好奶茶，并精准地记住谁要半糖、谁不加冰。有恐爪龙在的地方，永远不会有冷场和尴尬。',
+    soulMate:'奇虾', soulMateReason:'你们两个高能量生物一拍即合，能把任何平淡的日子过得像过节一样热闹',
+    avoid:'异特龙', avoidReason:'它那种"离我远点别跟我套近乎"的孤傲态度，会让你那热情的社交小火苗瞬间熄灭'
+  },
+  {
+    id:'megalodon', name:'巨齿鲨', latin:'Otodus megalodon', era:'中新世至上新世（约2300万-260万年前）', rarity:'1.6%', soulPraise:'你拥有令人战栗的专注力和执行力，在这个充满拖延和借口的世界里，你一击必中的果决简直帅到了极点。', charm:'你不玩虚的，只看结果。你身上有一种冷酷的专业精神，只要是你盯上的目标，就绝对逃不掉。你用实力证明了：在绝对的效率面前，一切废话都是多余的。',
+    emoji:'🦈', image:'',
+    mantra:'不停奔跑，是因为不想被世界冻僵。我的野心，配得上我流过的每一滴汗。',
+    vibe:'自律狂魔、清醒搞钱、主宰自己人生的强者',
+    radar:{ attack:9, social:3, adapt:4, crisis:8, action:10, disguise:4 },
+    portrait:'你是那种让人肃然起敬的"自律狂魔"。你对自己的生活有着极度清晰的规划，拒绝任何无意义的内耗和拖延。在别人还在纠结"明天要不要早起"的时候，你已经跑完五公里、看完一本书、并做好了今天的所有计划。你追求极致的效率和结果，不相信眼泪，只相信汗水和逻辑。你身上散发着一种"搞钱、搞事业、搞好自己"的清醒力量，是无数人暗中崇拜的偶像。',
+    funFact:'巨齿鲨是少有的温血（区域性恒温）鲨鱼。为了在冰冷的深海里保持体温，它的新陈代谢速度极快，这意味着它必须不停地、疯狂地吃东西。如果它停止捕猎，它就会因为"体温过低"而自己把自己冻僵。原来，顶级强者的自律，其实是因为"不跑就会死"。',
+    theater:'早晨六点整，巨齿鲨的闹钟还没响，它就已经睁开了眼睛。它迅速起床，喝下一杯黑咖啡，开始雷打不动的早间冥想和外语学习。在它的日程表上，每一格都被规划得明明白白。晚上朋友约它出来喝酒，巨齿鲨看了一眼手表："我可以去，但我只能待45分钟，因为我明早八点有一个极其重要的个人学习计划。"朋友们看着它，仿佛在看一个外星科技产品。',
+    soulMate:'霸王龙', soulMateReason:'只有它那同样强大的气场和格局，能跟得上你的脚步，与你并肩站在巅峰',
+    avoid:'始祖鸟', avoidReason:'它那种"今天学这个明天玩那个没一个精通"的散漫生活方式，会让你强迫症大爆发'
+  },
+  {
+    id:'dodo', name:'渡渡鸟', latin:'Raphus cucullatus', era:'近代灭绝（1681年灭绝）', rarity:'0.2%', soulPraise:'你掌握了快乐的终极密码——不为未知的明天焦虑，只为当下的阳光买单，你是这个内卷时代里最通透的生活家。', charm:'当所有人都在为了虚无缥缈的未来拼命折磨自己时，只有你懂得享受今天的一顿好饭、一个好觉。你的无忧无虑不是不思进取，而是一种放过自己的大智慧。',
+    emoji:'🦤', image:'',
+    mantra:'没有天敌，所以忘了怎么飞。世界很大，但我只在乎今天中午的芝士汉堡。',
+    vibe:'极致钝感力、快乐冠军、活在当下的无忧无虑',
+    radar:{ attack:1, social:6, adapt:2, crisis:1, action:2, disguise:1 },
+    portrait:'在这个人人都焦虑、人人都内耗的时代，你是一股清流。你拥有全场最珍贵的超能力——"钝感力"。你很少为还没发生的事情焦虑，也从不把别人的恶意放在心上。你擅长在最平凡的生活里发现快乐：吃到一个好吃的面包、看到一朵形状奇特的云、或者买到一件打折的衣服，都能让你开心一整天。你用你的纯真和快乐，治愈着身边每一个紧绷的灵魂。',
+    funFact:'大家都以为渡渡鸟很蠢，但脑部CT扫描显示，它们的脑容量比例和现代鸽子完全一样，而且拥有极其发达的嗅觉系统。它们之所以对人类毫无防备，只是因为在它们生活的毛里求斯岛上，几百万年来没有任何天敌。它们不是傻，它们只是纯洁地相信世界是美好的。',
+    theater:'网上铺天盖地都是"经济下行"、"三十岁危机"的焦虑推文，朋友们在群里唉声叹气。渡渡鸟却在群里发了一张它今天中午吃到的超级美味的芝士瀑布汉堡照片，并配文："家人们！这家店的芝士真的会拉丝！我直接狂炫两大口！开心到飞起！"原本沉重的群聊气氛，瞬间被它这张充满食欲和快乐的照片给治愈了。',
+    soulMate:'雕齿兽', soulMateReason:'你们两个是"无忧无虑双人组"，可以一起在草地上晒太阳，把世界的喧嚣关在门外',
+    avoid:'奇虾', avoidReason:'它那满脑子的"竞争、超越、奋斗"会严重污染你纯净的快乐磁场'
+  },
+  {
+    id:'lystrosaurus', name:'水龙兽', latin:'Lystrosaurus', era:'二叠纪-三叠纪（约2.55亿-2.4亿年前）', rarity:'2.3%', soulPraise:'无论命运把你抛到怎样的绝境，你都能触底反弹、开出花来，你打不死的韧性是生命最壮丽的赞歌。', charm:'你没有玻璃心，只有百折不挠的弹簧心。环境再恶劣你也能找到生存的缝隙，这种"给点阳光就灿烂、给滴水就能活"的超级弹性，注定你永远不会被生活打败。',
+    emoji:'🦎', image:'',
+    mantra:'天塌了，我就先挖个洞睡一觉。大灭绝我都熬过来了，还有什么坎是过不去的？',
+    vibe:'野草生命力、乐观派、怎么都打不倒的韧性',
+    radar:{ attack:3, social:5, adapt:10, crisis:6, action:6, disguise:5 },
+    portrait:'你身上有一种令人惊叹的"野草般的生命力"。你可能不是最显眼的那一个，但你绝对是活到最后的那一个。不管把你扔到什么奇葩的环境里、遇到多么倒霉的事情，你都能迅速调整心态，找到最舒服的姿势活下去。你的人生哲学是："留得青山在，不怕没柴烧。"遇到困难先别硬刚，保存实力、快乐摆烂（挖洞冬眠），等风头过去了，又是你的一片天。',
+    funFact:'水龙兽经历了地球历史上最惨烈的"二叠纪大灭绝"（消灭了96%的物种），但它们不仅活了下来，还因为没有竞争对手，在三叠纪早期疯狂繁殖，数量占到了当时陆地脊椎动物的90%。它们生存的秘诀其实是：疯狂挖洞。遇到危险就往地下一钻，开始物理意义上的冬眠。',
+    theater:'水龙兽搬到了一个完全陌生的新城市，没有朋友，租的房子还漏水。换作别人可能已经开始在深夜emo痛哭了，水龙兽却兴致勃勃地去楼下五金店跟老板唠嗑，半个小时就借到了工具把漏水治好。晚上，它用电饭煲给自己煮了一锅香喷喷的卤肉饭，拍了张照片发给妈妈："新生活开始啦，这边的卤肉饭比老家的还甜，放心吧！"',
+    soulMate:'始祖鸟', soulMateReason:'你们两个都对新事物充满好奇，且适应力极强，能一起在任何环境里开出花来',
+    avoid:'帝鳄', avoidReason:'它太慢热、太固守领地了，它那种"一万年不挪窝"的生活方式会让你觉得无聊和压抑'
+  },
+  {
+    id:'plateosaurus', name:'板龙', latin:'Plateosaurus', era:'三叠纪晚期（约2.14亿-2.04亿年前）', rarity:'1.0%', soulPraise:'你在充满戾气的世界里守着一方净土，不争不抢却自成风景，你的温柔和从容是现代生活里最治愈的解药。', charm:'你身上有一种岁月静好的力量。你不嫉妒别人的高光，也不参与无谓的争斗，你只是安静地浇灌自己的精神花园。靠近你，就像是在炎炎夏日里喝下了一杯冰镇薄荷水。',
+    emoji:'🦕', image:'',
+    mantra:'身高看心情，生活看氛围。不和任何人比进度，我只在我的乌托邦里开花。',
+    vibe:'文艺青年、看心情生长、拒绝被社会时间轴绑架',
+    radar:{ attack:1, social:5, adapt:5, crisis:4, action:4, disguise:2 },
+    portrait:'你是一个活在自己精神乌托邦里的"美学追求者"。你对物质没有太大的执念，相比于豪车豪宅，你更在乎一朵花开的姿态、一首歌背后的故事、或者傍晚那一抹绝美的晚霞。你有自己独特的审美和生活节奏，不盲从、不随大流。你就像恐龙时代的诗人，用长长的脖子去够那些高处的、纯净的精神食粮，过着与世无争、充满诗意的生活。',
+    funFact:'板龙是最早的巨型素食恐龙之一，但它们其实是"vibe决定体型"的代表。古生物学家发现，板龙的生长速度极其不稳定，有些板龙在5米时就停止生长了，而有些能长到10米。这种"看心情生长"的奇特现象，在脊椎动物里绝无仅有。',
+    theater:'周末，大家都在跟风去新开的网红商场排队。板龙却背着帆布包，独自一人去了城市角落里的一家二手书店。它在那里淘到了一本绝版的诗集，然后在阳光洒下来的咖啡馆里，点了一杯美式，安安静静地看了一下午。它拍下了一张落叶落在咖啡杯旁的画面，发在朋友圈，没有配任何文字，只有一朵小花的表情。这一刻，它的"松弛感"直接溢出了屏幕。',
+    soulMate:'三叶虫', soulMateReason:'它那不争不抢、安分守己的NPC性格，能陪你一起安静地享受每一个平凡而美好的瞬间',
+    avoid:'剑齿虎', avoidReason:'它身上那股随时准备战斗的紧绷感和尖锐的防御机制，会轻易刺破你温柔的精神气泡'
+  },
+  {
+    id:'deinosuchus', name:'帝鳄', latin:'Deinosuchus', era:'白垩纪早期（约1.1亿年前）', rarity:'0.8%', soulPraise:'你深谙时间的复利，不鸣则已一鸣惊人，这种能在浮躁中沉住气等待时机的心性，注定你能做成大事。', charm:'你从不急于展示自己，你像一个高明的猎手，把耐心当成最致命的武器。当别人因为急躁而频频出错时，你总能在最完美的时机，毫不费力地拿下你想要的一切。',
+    emoji:'🐊', image:'',
+    mantra:'在沉默中下沉，在等待中蓄力。我不主动迎合，只等属于我的时机一击即中。',
+    vibe:'重度慢热、深水大BOSS、不动则已一动惊人',
+    radar:{ attack:8, social:2, adapt:3, crisis:4, action:3, disguise:8 },
+    portrait:'你是个极度慢热、甚至有点"社恐"的人。在不熟悉的人面前，你就像一尊石雕，话少、表情冷淡，让人觉得你高冷、深不可测。但实际上，你只是在默默地观察，给对方做"安全评估"。一旦你认准了一个人、或者决定要做一件事，你就会展现出惊人的爆发力和绝对的忠诚。你就像潜伏在水面下的帝鳄，不轻易出手，但只要出手，必定是一击即中、震撼全场。',
+    funFact:'帝鳄虽然体型巨大，但它的鼻子末端有一个非常奇特的球状凹腔。古生物学家推测，这个大鼻子球并不是用来闻味道的，而是用来在水下发出低频轰鸣声进行交流的。原来，这位冷酷的深水杀手，其实是个自带低音炮的"水下DJ"。',
+    theater:'新加入的群聊里，大家都在热火朝天地聊天、发语音。帝鳄一直处于"潜水"状态，连个表情包都没发过。大家都以为它是个僵尸号。直到有一天，群里有人遇到了一个极其棘手的专业问题，大家都束手无策。帝鳄突然上线，直接发了一段逻辑清晰、长达500字、直接给出最优解决方案的文字，并附带了相关的权威资料链接。发完后，它又默默潜入水底，留下群里一片"卧槽，大佬！"的惊叹。',
+    soulMate:'古巨蜥', soulMateReason:'你们两个都是"慢节奏、爆发型"的同类，能完美理解彼此的沉默与蓄力',
+    avoid:'水龙兽', avoidReason:'它那今天在这、明天在那、随时随地都在变动的"多动症"性格，会让你觉得极度没有安全感'
+  },
+  {
+    id:'glyptodon', name:'雕齿兽', latin:'Glyptodon', era:'更新世（约500万-1万年前）', rarity:'2.2%', soulPraise:'你拥有让所有打工人都嫉妒的终极防御力，外界的PUA和焦虑对你统统无效，你的"厚脸皮"其实是最顶级的精神自洽。', charm:'你有一套完美的自我保护机制，别人的评价根本伤不到你分毫。在这个人人都容易精神内耗的时代，你情绪稳定的样子，简直像个得道高僧一样迷人。',
+    emoji:'🛡️', image:'',
+    mantra:'头戴钢盔，身披重甲。只要我脸皮够厚，所有的精神内耗都得给我当场弹飞。',
+    vibe:'精神防弹衣、零内耗、厚脸皮的快乐哲学',
+    radar:{ attack:1, social:4, adapt:4, crisis:1, action:2, disguise:1 },
+    portrait:'你拥有现代年轻人最羡慕的顶级天赋——"精神防弹衣"。你对外界的评价、尴尬的误会、甚至是别人的阴阳怪气，拥有100%的免疫力。你的人生信条是："只要我不觉得尴尬，尴尬的就是别人；只要我不生气，别人就气不死我。"你的情绪稳定得像一个宇宙黑洞，所有的负能量砸到你身上，都会被你那厚厚的"雕齿兽之壳"无情弹开。你活得清醒、通透，且极度快乐。',
+    funFact:'雕齿兽长得像一个巨大的移动坦克，它的壳厚到连剑齿虎的牙都咬不动。更搞笑的是，它们不仅身上有壳，连头顶上都戴着一顶骨质的"钢盔"，尾巴上还覆盖着装甲。这种全方位的"物理防杠"装备，让它们在冰河时期过得极其安详。',
+    theater:'在一次聚会上，雕齿兽不小心把饮料洒在了衣服上，还差点滑了一跤。旁边的人都替它感到尴尬，甚至有人开始小声议论。换作别人可能已经想原地用脚趾抠出一栋别墅了。而雕齿兽却面色平静，拍了拍肚子上的水，乐呵呵地对大家说："哎呀，刚才给大家表演了一个坦克漂移，没买票的补一下票啊！"然后继续开心地吃它的蛋糕，仿佛什么都没发生过。',
+    soulMate:'渡渡鸟', soulMateReason:'你们两个是"快乐双壁"，可以一起把所有的烦恼都变成搞笑的段子',
+    avoid:'剑齿虎', avoidReason:'它内心戏太多、太敏感了，你那种"无所谓没关系"的态度会经常让它觉得你不在乎它'
+  },
+  {
+    id:'moa', name:'恐鸟', latin:'Dinornithiformes', era:'更新世-近代灭绝（约1500年灭绝）', rarity:'1.4%', soulPraise:'你强大的外表下藏着一颗需要被呵护的童心，这种毫无攻击性的反差萌，让人忍不住想要把你小心翼翼地藏在口袋里。', charm:'你不用总是逼着自己坚强。你那种"虽然个子很高/看起来很稳重，但遇到事情会下意识慌张"的真实模样，不仅不会让人看轻你，反而会激发别人强烈的保护欲。',
+    emoji:'🐤', image:'',
+    mantra:'站起来三米六，连个翅膀骨头都没有。我长这么大，只是为了能更安全地当个胆小鬼。',
+    vibe:'软萌巨婴、反差萌、渴望安全感的"大个子"',
+    radar:{ attack:2, social:5, adapt:3, crisis:8, action:4, disguise:7 },
+    portrait:'你就是传说中的"反差萌"代表。可能因为你长得高、或者外表看起来成熟稳重，大家在遇到困难时总想依赖你，觉得你是个能扛下一切的"巨人"。但实际上，你的内心住着一个极度需要被爱、被肯定、甚至有点胆小的小朋友。你害怕看恐怖片、害怕打雷、在生病时会委屈得想哭。这种外表的"大"与内心的"小"碰撞在一起，形成了你身上最迷人、最让人产生保护欲的独特魅力。',
+    funFact:'恐鸟是地球历史上唯一一种完全没有翅膀骨骼的鸟类。像鸵鸟、企鹅虽然不会飞，但它们好歹保留了退化的翅膀骨头（残肢）。而恐鸟的肩膀部位光滑无比，连一丁点翅膀的痕迹都没有。它们是真正意义上的、100%的"无翼之鸟"。',
+    theater:'恐鸟身高一米八五，穿着一身酷炫的黑衣走进电影院，气场全开，路人都以为这是个冷酷的超模。然而当大银幕上突然出现一个恐怖镜头时，恐鸟吓得整个人一哆嗦，瞬间缩成了一团，手里的爆米花撒了一地，并下意识地抓住了旁边矮它一截的猛犸象的胳膊，嘴里还发出了一声软萌的"呀！"。猛犸象拍拍它的头："别怕别怕，都是假的。"',
+    soulMate:'猛犸象', soulMateReason:'它那无微不至的温柔和宽阔的胸怀，能给你最渴望的安全感和宠溺',
+    avoid:'巨齿鲨', avoidReason:'它太硬核、太直接了，那种"这有什么好怕的"的审视眼神会让你委屈得原地缩水'
+  },
+  {
+    id:'allosaurus', name:'异特龙', latin:'Allosaurus', era:'侏罗纪晚期（约1.55亿-1.45亿年前）', rarity:'1.1%', soulPraise:'你不需要依附任何群体就能活成一支队伍，那种独来独往、绝不将就的孤狼气质，酷得让人移不开眼睛。', charm:'你拥有极高的独立人格。你不需要通过讨好别人来获取认同感，你的底气全部来源于你自己。你走在人群中不用说话，那份自带的清冷感就已经足够吸引人。',
+    emoji:'🦖', image:'',
+    mantra:'咬合力不够，那就用头去劈。一个人成军，我的世界不需要旁人指手画脚。',
+    vibe:'精神独立、高质量单身、自我圆满的独行侠',
+    radar:{ attack:8, social:1, adapt:6, crisis:5, action:8, disguise:4 },
+    portrait:'你是一个实现了"精神闭环"的独立个体。你不需要通过融入人群来获得安全感，也不需要通过别人的赞美来证明自己的价值。你享受一个人看电影、一个人吃火锅、一个人去旅行。对你来说，低质量的社交不如高质量的独处。你拥有极强的自我管理能力和清晰的头脑，像一把锋利的斧头，能干净利落地劈开生活中的所有杂乱。你不是孤僻，你只是已经找到了与自己相处的最美妙方式。',
+    funFact:'异特龙的咬合力其实非常弱，甚至比现代的家猫还要弱（按体型比例换算）。但它的头骨异常坚硬，能承受极大的冲击力。所以它的捕猎方式是：把嘴张得极大，像一把两足行走的"大斧头"一样，用上颌狠狠地去劈砍猎物。',
+    theater:'周末，异特龙独自一人去吃了一顿丰盛的单人椰子鸡。它戴着耳机，边吃边看着自己喜欢的纪录片，神情自若，甚至觉得周围那些拼命找话题聊天的情侣和朋友们有点累。吃完饭，它去花店给自己买了一束清新的洋桔梗，回到干净整洁的单身公寓。它把花插好，给自己泡了一杯茶，躺在阳台的藤椅上看着夜景："独处的生活，真是太爽了。"',
+    soulMate:'风神翼龙', soulMateReason:'你们两个都崇尚"距离产生美"，平时各自美丽，偶尔相遇时能进行最深度的精神对话',
+    avoid:'猛犸象', avoidReason:'它那泛滥的热情和随时随地的关心，会让你觉得自己的独立领地被严重侵犯'
+  },
+  {
+    id:'diplocaulus', name:'笠头螈', latin:'Diplocaulus', era:'石炭纪-二叠纪（约3亿-2.7亿年前）', rarity:'0.6%', soulPraise:'你的灵魂永远在路上，虽然偶尔迷茫，但那种能在任何水域和陆地都野蛮生长的生命力，让你本身就是最美的风景。', charm:'你不受地域和圈子的限制，你的灵活性让你拥有了比别人多几倍的人生体验。虽然你总觉得自己是个异乡人，但正是这种漂泊感，赋予了你一种迷人的吉普赛气质。',
+    emoji:'🦎', image:'',
+    mantra:'水里是飞鱼，陆上是拖把。游走在不同的世界，我永远在寻找下一个落脚点。',
+    vibe:'城市漫游者、多重灵魂、自由且孤独的旅人',
+    radar:{ attack:4, social:5, adapt:8, crisis:7, action:6, disguise:6 },
+    portrait:'你是一个游走在不同圈子和生活状态之间的"漫游者"。你可以在高端的艺术展里跟人聊哲学，也可以在街边的烧烤摊上跟大排档老板称兄道弟；你可以在大城市里享受快节奏的时尚生活，也可以回老家在田野间享受片刻的宁静。你身上有一种独特的"漂泊感"和"多面性"，你很难被某一个单一的群体完全定义。这种"哪里都能融入，但哪里都不完全属于"的特质，让你拥有了看世界最丰富的视角。',
+    funFact:'笠头螈头顶上那个巨大的、像回力标一样的"斗笠"骨板，其实是它们的天然水下机翼。在游泳时，这个大脑袋能产生极强的升力，帮助它们在水里快速升降。但一旦到了陆地上，这个沉重的"大翅膀"就会让它们寸步难行，只能像个滑稽的拖把一样在地上慢慢蠕动。',
+    theater:'笠头螈刚和一群海归精英朋友在西餐厅喝完下午茶，聊完最新的科技趋势；晚上，它就换上了一身松垮的睡衣，趿拉着拖鞋，坐在老城区最接地气的路边摊上，跟从小一起长大的死党一边喝着啤酒，一边疯狂吐槽生活中的奇葩事。在回家的路上，它看着车窗外闪烁的霓虹灯，耳机里放着小众的民谣，心中涌起一股淡淡的、但又觉得很酷的"世界旅人"的孤独感。',
+    soulMate:'水龙兽', soulMateReason:'它懂你身上的漂泊感和对自由的渴望，你们是彼此在漫漫旅途中最温暖的歇脚亭',
+    avoid:'帝鳄', avoidReason:'它那种"一辈子只守着一亩三分地"的极度稳健和保守，会让渴望风和自由的你感到无比压抑'
+  },
+  {
+    id:'megalania', name:'古巨蜥', latin:'Megalania', era:'更新世（约200万-4万年前）', rarity:'1.0%', soulPraise:'你把锋芒收敛在庸常的表象之下，不轻易出手，但只要你决定认真，全世界都会为你惊艳的爆发力让路。', charm:'你完美诠释了什么叫"扫地僧"。你平时懒洋洋的，似乎对什么都不上心，但那只是因为那些事不值得你动脑子。你偶尔露出的獠牙和才华，总能把身边的人震撼得哑口无言。',
+    emoji:'🦎', image:'',
+    mantra:'平时晒太阳，出手就要命。不值得的事我一秒都不动，值得的事我绝不放手。',
+    vibe:'隐藏大魔王、蓄力型天才、极简主义的行动派',
+    radar:{ attack:7, social:2, adapt:5, crisis:4, action:4, disguise:9 },
+    portrait:'你是那种在人群中极其低调，甚至容易被忽略，但一旦出手就能让所有人惊掉下巴的"终极隐藏大BOSS"。你平时看起来懒洋洋的，对什么都提不起兴趣，买东西随缘，社交随缘，活脱脱一个"无欲无求的冷血动物"。但你内心深处有一套极度严密的逻辑和极高的标准。不值得你费脑子的事情，你连一根手指都懒得动；但只要你决定认真对待一件事，你就会展现出让人战栗的专注度和降维打击般的实力。',
+    funFact:'古巨蜥是地球历史上最大的陆地蜥蜴，而且它们是有毒的。它们的下颌有毒腺，能分泌出阻止血液凝固的毒液。它们捕猎时极其有耐心：上去轻轻咬一口，然后就不紧不慢地跟在猎物后面，晒着太阳、散着步，等猎物自己因为流血过多而倒下。这是一种物理意义上的"时间流逝流"捕猎法。',
+    theater:'朋友们组织了一场高难度的密室逃脱，全程烧脑，大家在里面转了两个小时，急得抓耳挠腮、满头大汗。古巨蜥一路上都双手插兜，慢吞吞地跟在最后面，偶尔还打个哈欠，看起来像个纯粹来凑数的。直到最后一关，大家都绝望地准备求助导演时，古巨蜥慢悠悠地走上前，看了一眼墙上的线索，淡淡地说："其实这个密码是根据刚才第二个房间的……"然后三下五除二把谜题解开。在大家崇拜的欢呼声中，它只是拍了拍灰尘："走吧，快点，我饿了。"',
+    soulMate:'帝鳄', soulMateReason:'你们两个都属于"平时装死，关键时刻要命"的同门师兄弟，彼此之间有着不言而喻的默契与尊重',
+    avoid:'奇虾', avoidReason:'它那种"天天打鸡血、时时刻刻都要表现自己"的张扬性格，在你眼里就像一个滑稽的杂耍演员'
+  }
+];
+
+// ---- 20道题目（每选项影响2个维度，↑=+1, ↓=-1）----
+const QUESTIONS = [
+  // 第一板块：社交电量与边界防线 Q1-Q5
+  {
+    q:'你已经换好了出门的衣服，甚至化好了精致的妆，临出门前15分钟，朋友突然发消息说："不好意思，我今天突然有点事，改天聚吧！"你此时的真实心理活动是：',
+    options:[
+      { text:'太好了！！！（当场换回睡衣，甚至想给对方点个赞）', effects:{ social:-1, disguise:1 } },
+      { text:'瞬间心梗，开始反思：是不是我做错了什么？他是不是故意躲我？', effects:{ crisis:1, social:1 } },
+      { text:'血压飙升！我都准备好了你跟我说这个？立刻质问并要求对方下次请客补偿。', effects:{ attack:1, action:1 } },
+      { text:'没关系，那我顺便自己去逛逛，或者在群里吼一句："有人在附近吗？出来接盘！"', effects:{ adapt:1, social:1 } }
+    ]
+  },
+  {
+    q:'在一个人满为患、极其安静的网红咖啡馆里，隔壁桌的人突然开始用外放刷短视频，声音大到震耳欲聋。你会怎么做？',
+    options:[
+      { text:'默默戴上降噪耳机，把音量开到最大，只要我听不见，世界就是和平的。', effects:{ attack:-1, disguise:1 } },
+      { text:'用一种极度冰冷、能杀人的眼神死死盯着他，直到对方感到脊背发凉自己关掉。', effects:{ attack:1, disguise:1 } },
+      { text:'直接走过去，面带微笑但语气强硬："你好，麻烦戴个耳机，谢谢。"', effects:{ action:1, attack:1 } },
+      { text:'算了，多一事不如少一事，赶紧喝完最后一口咖啡，换个地方待着。', effects:{ adapt:1, attack:-1 } }
+    ]
+  },
+  {
+    q:'深夜1点，一个平时关系一般、但最近很emo的朋友突然给你发微信："在吗？我感觉活得好累，能陪我聊聊吗？"你的本能反应是：',
+    options:[
+      { text:'立刻进入"深夜情感电台"模式，疯狂打字安慰，甚至比对方还难过。', effects:{ social:1, crisis:1 } },
+      { text:'假装自己已经睡着了，第二天早上8点再回复一个："天呐，我昨晚睡得太死没看到，你现在好点了吗？"', effects:{ disguise:1, social:-1 } },
+      { text:'感到一阵窒息和烦躁，心想"谁不累啊，我比你还累"，但还是礼貌性地回复一个拥抱的表情包。', effects:{ attack:1, social:-1 } },
+      { text:'直接打个电话过去，甩给他一堆切实可行的"人生自救指南"，或者直接约他出来吃个夜宵。', effects:{ action:1, social:1 } }
+    ]
+  },
+  {
+    q:'你参加了一个有陌生人在场的聚会。当大家聊起一个你完全不感兴趣、甚至觉得有点蠢的话题时，你的状态是：',
+    options:[
+      { text:'挂上标准的"社交微笑"，点头附和，内心其实在背圆周率或想今晚吃什么。', effects:{ disguise:1, social:-1 } },
+      { text:'默默挪到长桌最边缘，开始专注地玩手机，假装自己是个透明的NPC。', effects:{ social:-1, attack:-1 } },
+      { text:'忍不住挑起眉毛，用极度委婉但充满杀伤力的语言阴阳怪气一下，然后迅速转移话题。', effects:{ attack:1, action:1 } },
+      { text:'没关系，管他们聊什么，我只负责吃桌上的免费果盘，吃饱就是赚到。', effects:{ adapt:1, crisis:-1 } }
+    ]
+  },
+  {
+    q:'如果可以拥有一种超能力，来解决你目前人际关系中的所有烦恼，你最想选择：',
+    options:[
+      { text:'【绝对隐身】：只要我想，随时随地在所有人的视线和记忆里消失。', effects:{ social:-1, crisis:1 } },
+      { text:'【真话药水】：让那些虚伪、阴阳怪气的人在我面前只能说大实话。', effects:{ attack:1, action:1 } },
+      { text:'【自动读心术】：省去所有猜忌，一眼看穿谁是真的喜欢我，谁在演我。', effects:{ crisis:1, social:1 } },
+      { text:'【一秒遗忘】：让我讨厌的人和事瞬间在我的脑海里格式化，绝不留存一秒。', effects:{ adapt:1, crisis:-1 } }
+    ]
+  },
+  // 第二板块：精神内耗与危机防御 Q6-Q10
+  {
+    q:'深夜躺在床上，你突然想起五年前自己在公众场合做过的一件极其尴尬、丢脸的小事。此时你的精神状态是：',
+    options:[
+      { text:'痛苦地在床上翻滚，发出无声的尖叫，感觉自己已经"社会性死亡"了一万次。', effects:{ crisis:1, disguise:1 } },
+      { text:'毫无波澜，甚至觉得当年的自己有点搞笑，甚至想把这件事发个朋友圈自黑一下。', effects:{ crisis:-1, disguise:-1 } },
+      { text:'强迫自己去想别的事情，比如"如果现在发生丧尸危机我该怎么逃生"。', effects:{ adapt:1, crisis:1 } },
+      { text:'记不清了，我昨晚吃什么我都忘了，更别提五年前的事了。', effects:{ crisis:-1, action:-1 } }
+    ]
+  },
+  {
+    q:'当你在朋友圈发了一条精心编辑的动态，过了两个小时却只有一两个赞。你会：',
+    options:[
+      { text:'感到一阵莫名的失落和尴尬，开始怀疑是不是自己发的内容太装了，纠结要不要删掉。', effects:{ crisis:1, social:1 } },
+      { text:'觉得无所谓，我发朋友圈是为了记录我自己的生活，别人爱赞不赞，关我屁事。', effects:{ crisis:-1, disguise:-1 } },
+      { text:'默默把这条动态设为"仅自己可见"，假装它从来没有存在过。', effects:{ disguise:1, attack:-1 } },
+      { text:'挨个去给别人的朋友圈点赞，试图用"点赞社交"来换回一些回赞。', effects:{ social:1, action:1 } }
+    ]
+  },
+  {
+    q:'如果世界末日的警报突然拉响，广播宣布"30分钟后陨石将撞击地球"。你这30分钟会用来干什么？',
+    options:[
+      { text:'赶紧把卡里的钱全部花光，点一份这辈子最想吃但嫌贵的垃圾食品，开心地等死。', effects:{ crisis:-1, adapt:1 } },
+      { text:'给最爱的人发一条长长的告白/告别短信，然后抱着家里的小宠物静静等待。', effects:{ social:1, crisis:1 } },
+      { text:'尝试去网上找各种"陨石撞击自救指南"，哪怕只有0.01%的生还概率也要折腾一下。', effects:{ action:1, crisis:1 } },
+      { text:'终于不用考虑明天、以后和养老金了！直接躺在床上，享受这辈子最放松的30分钟。', effects:{ crisis:-1, action:-1 } }
+    ]
+  },
+  {
+    q:'你最讨厌听到别人对你做出以下哪种评价？',
+    options:[
+      { text:'"你这个人，怎么一点上进心都没有啊？"', effects:{ action:-1, adapt:1 } },
+      { text:'"你看起来挺好相处的，怎么内心这么冷漠啊？"', effects:{ disguise:1, social:-1 } },
+      { text:'"你脾气太冲了，做事能不能圆滑一点？"', effects:{ attack:1, action:1 } },
+      { text:'"你天天想那么多，不累吗？真是庸人自扰。"', effects:{ crisis:1, adapt:-1 } }
+    ]
+  },
+  {
+    q:'当有人极其真诚地夸奖你"你真的很棒，非常有才华/有能力"时，你内心的第一反应通常是：',
+    options:[
+      { text:'狂喜，但表面上疯狂摆手："没有没有，都是运气好，其实我很菜的！"', effects:{ disguise:1, crisis:1 } },
+      { text:'理所当然，内心暗爽："哼，算你有眼光，本大王确实很厉害。"', effects:{ attack:1, crisis:-1 } },
+      { text:'感到一阵心虚（冒充者综合征）：完了，他对我期待太高了，以后要是露馅了怎么办？', effects:{ crisis:1, disguise:1 } },
+      { text:'傻乐，真诚地谢谢对方，然后顺便把对方也天花乱坠地夸一遍。', effects:{ social:1, adapt:1 } }
+    ]
+  },
+  // 第三板块：混乱生活中的自救姿态 Q11-Q15
+  {
+    q:'你兴致勃勃地策划了一次"特种兵旅行"，结果刚到目的地就下起了暴雨，所有室外景点全部关闭。你会：',
+    options:[
+      { text:'计划泡汤，心情瞬间跌入谷底，在酒店里躺着生闷气、刷手机。', effects:{ action:-1, adapt:-1 } },
+      { text:'立刻启动B计划！把行程改成室内美术馆、剧本杀、或者去当地最好吃的酒馆喝个烂醉。', effects:{ adapt:1, action:1 } },
+      { text:'暴雨也阻止不了我！买件雨衣继续冲，大雨中的风景说不定更出片、更硬核！', effects:{ action:1, crisis:-1 } },
+      { text:'算了，这大概是天意让我休息。在酒店里点个当地外卖，睡个12小时的大饱觉。', effects:{ adapt:1, action:-1 } }
+    ]
+  },
+  {
+    q:'你突然发现自己买了一件完全用不上的"美丽废物"（比如一个很贵但没用的摆件，或一件一次也不会穿的衣服）。你会：',
+    options:[
+      { text:'算了，买都买了，摆在家里当个"电子宠物"看着开心也行，千金难买我乐意。', effects:{ adapt:1, crisis:-1 } },
+      { text:'感到极度后悔和自责，觉得自己又乱花钱，立刻挂上闲鱼，试图低价转让回血。', effects:{ crisis:1, action:1 } },
+      { text:'强行说服自己它是有用的，甚至开始为了配得上这个废物，去买更多没用的东西。', effects:{ disguise:1, adapt:-1 } },
+      { text:'扔在角落里吃灰，假装自己从来没买过，用"看不见就是没花钱"的哲学麻痹自己。', effects:{ action:-1, disguise:1 } }
+    ]
+  },
+  {
+    q:'当你面临一个巨大的、可能改变你人生轨迹的抉择时，你的决策风格是：',
+    options:[
+      { text:'纠结到失眠，做各种复杂的利弊分析表，向身边所有人征求意见，最后可能还是留在原地。', effects:{ crisis:1, action:-1 } },
+      { text:'抛硬币，或者凭直觉。脑子一热就决定了，大不了走一步看一步，反正死不了。', effects:{ adapt:1, action:1 } },
+      { text:'谋定而后动。花很长时间默默收集信息，暗中做好所有准备，一旦出手就是100%的成功。', effects:{ action:1, disguise:1 } },
+      { text:'拒绝做出选择。只要我拖得够久，生活就会替我做出选择。', effects:{ action:-1, crisis:-1 } }
+    ]
+  },
+  {
+    q:'你的房间/桌面已经乱到像台风扫过一样，此时突然有朋友说5分钟后要来你家拿个东西。你会：',
+    options:[
+      { text:'绝望尖叫，以光速把所有垃圾、乱衣服全部塞进衣柜和床底下，假装家里一直很整洁。', effects:{ disguise:1, action:1 } },
+      { text:'面无表情地开门，坦然展示废墟："进来吧，不用换鞋，反正我这里跟垃圾场没什么区别。"', effects:{ adapt:1, disguise:-1 } },
+      { text:'拒绝开门，把东西从门缝里递出去，并冷酷地说："家里有传染病，不方便进。"', effects:{ attack:1, disguise:1 } },
+      { text:'完蛋了，在朋友来之前，因为疯狂收拾东西而陷入极度焦虑和抓狂。', effects:{ crisis:1, adapt:-1 } }
+    ]
+  },
+  {
+    q:'如果让你在以下四种"理想生活状态"中选一个，你最向往：',
+    options:[
+      { text:'在一个没有信号的世外桃源，有一座小房子，每天种花、喂猫、晒太阳。', effects:{ social:-1, crisis:-1 } },
+      { text:'成为一个自由职业者，带着电脑环游世界，今天在清迈喝咖啡，明天在冰岛看极光。', effects:{ adapt:1, action:1 } },
+      { text:'成为某个领域的绝对权威或顶尖大佬，受人尊敬，拥有绝对的掌控权。', effects:{ attack:1, action:1 } },
+      { text:'继承一笔巨额遗产，然后每天无所事事地混日子，当一个快乐的富贵闲人。', effects:{ action:-1, crisis:-1 } }
+    ]
+  },
+  // 第四板块：自我认知与终极欲望 Q16-Q20
+  {
+    q:'在玩联机游戏或团队合作时，你最希望自己扮演的角色是：',
+    options:[
+      { text:'【输出爆表、全场瞩目的C位】：队伍的灵魂，所有的聚光灯和赞美都属于我。', effects:{ attack:1, social:1 } },
+      { text:'【默默无闻但不可或缺的辅助/奶妈】：在后面保护大家，看大家开心我就开心。', effects:{ social:1, attack:-1 } },
+      { text:'【独来独往的潜行者/刺客】：不参与正面战场，一个人去偷家，深藏功与名。', effects:{ social:-1, action:1 } },
+      { text:'【在安全区挂机、顺便在公屏上讲笑话的NPC】：输赢无所谓，好玩最重要。', effects:{ action:-1, crisis:-1 } }
+    ]
+  },
+  {
+    q:'当你看到社交平台上那些"同龄人已经年入百万/买房买车"的成功学推送时，你内心的真实弹幕是：',
+    options:[
+      { text:'"可恶，被装到了！我也要加倍努力，凭什么我比他们差？"', effects:{ attack:1, action:1 } },
+      { text:'"大数据别推了，看得我焦虑症要犯了，赶紧划走看个猫咪视频压压惊。"', effects:{ crisis:1, adapt:-1 } },
+      { text:'"编，接着编。谁知道背后付出了什么代价，或者根本就是编故事，我才不信。"', effects:{ disguise:1, crisis:-1 } },
+      { text:'"真厉害啊（真心的），希望他们发财了能顺便分我一点，或者请我吃顿饭。"', effects:{ adapt:1, social:1 } }
+    ]
+  },
+  {
+    q:'在恋爱或亲密关系中，你最无法忍受对方的一点是：',
+    options:[
+      { text:'【极度黏人，没有边界感】：时刻要汇报行程，剥夺我所有的独处空间。', effects:{ social:-1, attack:1 } },
+      { text:'【忽冷忽热，喜欢冷暴力】：让我每天都在猜忌和不安全感中度过。', effects:{ crisis:1, disguise:-1 } },
+      { text:'【生活无趣，毫无共同话题】：像个没有灵魂的木头，接不住我任何的梗。', effects:{ adapt:-1, social:1 } },
+      { text:'【太喜欢说教，试图改造我】：天天爹味十足地教我怎么做人。', effects:{ attack:1, adapt:-1 } }
+    ]
+  },
+  {
+    q:'如果给你一个机会，可以穿越回几亿年前的史前地球，但代价是"永远无法回到现代社会"。你会：',
+    options:[
+      { text:'去啊！现代社会太累了，我要去史前时代当个无忧无虑的野兽，天天吃草晒太阳。', effects:{ adapt:1, crisis:-1 } },
+      { text:'坚决不去！没有WiFi、没有外卖、没有冲水马桶，这跟直接杀了我有什么区别？', effects:{ adapt:-1, crisis:1 } },
+      { text:'如果能带上我的手机（单机版）和无限电源，并且保证我不会被恐龙吃掉，我可以考虑。', effects:{ disguise:1, adapt:1 } },
+      { text:'我要去当那个时代的霸主！骑着霸王龙去征服海洋，听起来酷毙了！', effects:{ action:1, attack:1 } }
+    ]
+  },
+  {
+    q:'最后，用一个词来形容你最希望呈现给世界的外在人设，你希望是：',
+    options:[
+      { text:'【酷、独立、深不可测】：不需要任何人，自己就是一堵墙。', effects:{ disguise:1, social:-1 } },
+      { text:'【温暖、有趣、人间宝藏】：大家都喜欢我，有我在就很快乐。', effects:{ social:1, attack:-1 } },
+      { text:'【松弛、清醒、精神退休】：谁也别想卷我，我只想安静地当个咸鱼。', effects:{ crisis:-1, action:-1 } },
+      { text:'【野心、搞钱、极致高效】：老子是要做大事的人，闲人退散。', effects:{ action:1, attack:1 } }
+    ]
+  }
+];
+
+// =============================================================================
+// 🧬  逻  辑  代  码
+// =============================================================================
+
+let userScores = {};   // { attack:5, social:5, ... }
+let currentQ = 0;
+let answering = false;  // 防连点锁
+let pendingTimer = null; // 用于清理残留 setTimeout
+const totalQ = QUESTIONS.length;
+
+function resetScores() {
+  userScores = {};
+  DIMS.forEach(d => { userScores[d] = 5; }); // 起始值5（中性）
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startQuiz() {
+  resetScores();
+  currentQ = 0;
+  showPage('quiz');
+  renderQuestion();
+}
+
+function currentStage() {
+  for (const s of STAGES) {
+    if (currentQ >= s.range[0] && currentQ < s.range[1]) return s;
+  }
+  return STAGES[STAGES.length-1];
+}
+
+function renderQuestion() {
+  if (currentQ >= totalQ) { showResult(); return; }
+
+  const q = QUESTIONS[currentQ];
+  const progress = Math.round((currentQ / totalQ) * 100);
+  const stage = currentStage();
+
+  document.getElementById('progress-stage').textContent = stage.name;
+  document.getElementById('progress-label').innerHTML =
+    `<span class="progress-stage" id="progress-stage">${stage.name}</span> · 第 ${currentQ+1} / ${totalQ} 题`;
+  document.getElementById('progress-pct').textContent = progress + '%';
+  document.getElementById('progress-fill').style.width = progress + '%';
+
+  const letters = ['A','B','C','D'];
+  document.getElementById('question-card').innerHTML = `
+    <div class="question-num">QUESTION ${currentQ+1}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="options">
+      ${q.options.map((opt,i) => `
+        <button class="option-btn" onclick="selectAnswer(${i})">
+          <span class="opt-letter">${letters[i]}</span>${opt.text}
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function selectAnswer(idx) {
+  // 防连点 + 边界检查
+  if (answering || currentQ >= totalQ) return;
+  answering = true;
+
+  try {
+    const q = QUESTIONS[currentQ];
+    const effects = q.options[idx].effects;
+
+    // 应用维度变化（↑=+1, ↓=-1），限制在0~10
+    for (const [dim, delta] of Object.entries(effects)) {
+      if (userScores[dim] !== undefined) {
+        userScores[dim] = Math.max(0, Math.min(10, userScores[dim] + delta));
+      }
+    }
+
+    currentQ++;
+    const progress = Math.round((currentQ / totalQ) * 100);
+    document.getElementById('progress-fill').style.width = progress + '%';
+
+    pendingTimer = setTimeout(() => {
+      answering = false;
+      pendingTimer = null;
+      currentQ >= totalQ ? showResult() : renderQuestion();
+    }, 150);
+  } catch(e) {
+    // 异常时释放锁，避免测试功能瘫痪
+    answering = false;
+    pendingTimer = null;
+    console.error('selectAnswer error:', e);
+  }
+}
+
+// 用欧几里得距离找最匹配的动物
+function findBestMatch() {
+  let bestAnimal = null, bestDist = Infinity;
+  for (const a of ANIMALS) {
+    let dist = 0;
+    for (const d of DIMS) {
+      dist += Math.pow(userScores[d] - a.radar[d], 2);
+    }
+    dist = Math.sqrt(dist);
+    if (dist < bestDist) { bestDist = dist; bestAnimal = a; }
+  }
+  return bestAnimal;
+}
+
+// 雷达图 SVG
+function renderRadar(animal) {
+  const cx = 130, cy = 130, r = 105;
+  const n = DIMS.length;
+  const angleStep = (2 * Math.PI) / n;
+  const startAngle = -Math.PI / 2 - angleStep; // 从顶部开始
+
+  function polar(angle, radius) {
+    return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+  }
+
+  // 背景网格（三层）
+  let gridPaths = '';
+  for (let level = 1; level <= 3; level++) {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const [x, y] = polar(startAngle + i * angleStep, r * level / 3);
+      pts.push(`${x},${y}`);
+    }
+    gridPaths += `<polygon points="${pts.join(' ')}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
+  }
+
+  // 轴线
+  let axes = '';
+  for (let i = 0; i < n; i++) {
+    const [x, y] = polar(startAngle + i * angleStep, r);
+    axes += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
+  }
+
+  // 动物雷达
+  const animalPts = [];
+  for (let i = 0; i < n; i++) {
+    const [x, y] = polar(startAngle + i * angleStep, r * animal.radar[DIMS[i]] / 10);
+    animalPts.push(`${x},${y}`);
+  }
+
+  // 用户雷达
+  const userPts = [];
+  for (let i = 0; i < n; i++) {
+    const [x, y] = polar(startAngle + i * angleStep, r * userScores[DIMS[i]] / 10);
+    userPts.push(`${x},${y}`);
+  }
+
+  // 标签
+  let labels = '';
+  for (let i = 0; i < n; i++) {
+    const [x, y] = polar(startAngle + i * angleStep, r + 16);
+    labels += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle"
+      fill="#a0a0b0" font-size="11" font-weight="600">${DIM_LABELS[DIMS[i]]}</text>`;
+  }
+
+  return `
+    <svg viewBox="0 0 260 260" class="radar-svg" xmlns="http://www.w3.org/2000/svg">
+      ${gridPaths}
+      ${axes}
+      <polygon points="${animalPts.join(' ')}" fill="rgba(212,168,83,0.08)" stroke="rgba(212,168,83,0.5)" stroke-width="2" stroke-dasharray="6,3"/>
+      <polygon points="${userPts.join(' ')}" fill="rgba(193,120,59,0.15)" stroke="rgba(193,120,59,0.7)" stroke-width="2.5"/>
+      ${DIMS.map((d,i) => {
+        const [x, y] = polar(startAngle + i * angleStep, r * userScores[d] / 10);
+        return `<circle cx="${x}" cy="${y}" r="4" fill="var(--lava)"/>`;
+      }).join('')}
+      ${labels}
+    </svg>
+  `;
+}
+
+function launchConfetti() {
+	  const container = document.createElement('div');
+	  container.className = 'confetti-container';
+	  document.body.appendChild(container);
+	  const colors = ['#d4a853','#f7c948','#c1783b','#f5e6d3','#ff6b6b','#51cf66','#339af0','#f06595','#20c997','#ffd43b','#ff922b','#e599f7','#ff8787','#74c0fc'];
+	  for (let i = 0; i < 180; i++) {
+	    const piece = document.createElement('div');
+	    piece.className = 'confetti-piece';
+	    piece.style.left = Math.random() * 100 + '%';
+	    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+	    const size = Math.random() * 12 + 6;
+	    piece.style.width = size + 'px';
+	    piece.style.height = (Math.random() * 8 + size * 0.5) + 'px';
+	    piece.style.animationDuration = (Math.random() * 2.5 + 2) + 's';
+	    piece.style.animationDelay = Math.random() * 2.5 + 's';
+	    if (Math.random() > 0.5) piece.style.borderRadius = '50%';
+	    container.appendChild(piece);
+	  }
+	  setTimeout(() => { container.remove(); }, 5500);
+	}
+
+function showResult() {
+  const animal = findBestMatch();
+  if (!animal) { alert('匹配失败，请重新测试 🙏'); restartQuiz(); return; }
+  showPage('result');
+  launchConfetti();
+
+  const descWithBreaks = animal.portrait;
+
+  document.getElementById('result-card').innerHTML = `
+    <div class="specimen-label">🦴 古生物研究所 · 标本编号 #${String(ANIMALS.indexOf(animal)+1).padStart(2,'0')}</div>
+    ${animal.image
+      ? `<img src="${animal.image}" alt="${animal.name}" class="result-animal-img">`
+      : `<span class="result-animal">${animal.emoji}</span>`
+    }
+    <div class="result-name">${animal.name}</div>
+    <div class="result-era">${animal.latin} · ${animal.era}</div>
+	    <div class="result-rarity">
+	      <div class="rarity-line">💎 和你同类的仅占人类的 <span class="rarity-pct">${animal.rarity}</span></div>
+	      <div class="soul-line">✨ ${animal.soulPraise}</div>
+	    </div>
+	    <div class="charm-block">
+	      <div class="charm-label">💫 你的专属魅力</div>
+	      <div class="charm-text">${animal.charm}</div>
+	    </div>
+
+    <div class="mantra-card">
+      <div class="quote-mark">"</div>
+      <div class="mantra-text">${animal.mantra}</div>
+      <div class="mantra-vibe"><span class="dot"></span> ${animal.vibe}</div>
+    </div>
+
+    <div class="radar-section">
+      <div class="radar-title">📡 六维人格雷达图 <span style="color:var(--lava)">●</span>你 <span style="color:rgba(212,168,83,0.5)">- -</span>${animal.name}</div>
+      ${renderRadar(animal)}
+    </div>
+
+    <div class="desc-block">
+      <div class="desc-label">🔍 灵魂画像</div>
+      <div class="desc-text">${descWithBreaks}</div>
+    </div>
+
+    <div class="desc-block">
+      <div class="desc-label">😂 搞笑冷知识</div>
+      <div class="desc-text">${animal.funFact}</div>
+    </div>
+
+    <details class="expand-block" open>
+      <summary>🎬 现代生活小剧场</summary>
+      <div class="expand-content">${animal.theater}</div>
+    </details>
+
+    <div class="relation-row">
+      <div class="relation-item">
+        <span class="rel-icon">🤝</span>
+        <div class="rel-label">灵魂搭子</div>
+        <div class="rel-name">${animal.soulMate}</div>
+        <div class="rel-reason">${animal.soulMateReason}</div>
+      </div>
+      <div class="relation-item">
+        <span class="rel-icon">⚠️</span>
+        <div class="rel-label">最好绕开</div>
+        <div class="rel-name">${animal.avoid}</div>
+        <div class="rel-reason">${animal.avoidReason}</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('share-link').value = window.location.href;
+}
+
+function shareResult() {
+  const animal = findBestMatch();
+  if (!animal) return;
+  const shareUrl = window.location.href;
+  const text = `🦕 我测出来是【${animal.name}】！\n\n"${animal.mantra}"\n\n你也来测测你是什么史前动物？👉 ${shareUrl}`;
+
+  if (navigator.share) {
+    navigator.share({ title:'测测你是什么史前动物？', text, url:shareUrl })
+      .catch(() => {
+        // 用户取消分享 → 降级到复制文案
+        const ok = copyText(text);
+        alert(ok ? '分享已取消，但文案已复制到剪贴板！📋' : '复制失败，请手动复制链接 🙏');
+      });
+  } else {
+    const ok = copyText(text);
+    alert(ok ? '已复制分享文案！去粘贴给朋友吧 📋' : '复制失败，请手动复制链接 🙏');
+  }
+}
+
+function copyLink() {
+  const input = document.getElementById('share-link');
+  const url = input.value;
+  // 提示用户：本地文件链接无法分享
+  if (url.startsWith('file://')) {
+    const ok = copyText(`🦕 测测你是什么史前动物？来测测看！`);
+    alert(ok ? '⚠️ 当前是本地文件，部署到线上后才能分享链接。\n\n文案已复制到剪贴板，你可以粘贴文字给朋友！' : '⚠️ 当前是本地文件，部署到线上后才能分享链接。\n\n复制失败，请上线后重试 🙏');
+    return;
+  }
+  const ok = copyText(url);
+  alert(ok ? '链接已复制！📋' : '复制失败，请手动复制 🙏');
+}
+
+function copyText(str) {
+  // 先用同步方法（execCommand）获取真实结果
+  const ok = fallbackCopy(str);
+  // 同时异步写入系统剪贴板（提高兼容性，尽力而为）
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(str).catch(() => {});
+  }
+  return ok;
+}
+
+function fallbackCopy(str) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = str;
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch(e) {
+    return false;
+  }
+}
+
+function restartQuiz() {
+  if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+  answering = false;
+  resetScores(); currentQ = 0; showPage('home');
+}
+
+	// ========== 实时测试人数计数器 ==========
+	(function() {
+	  const KEY = 'fossil_counter';
+	  const BASE = 142857;
+	  let count = parseInt(localStorage.getItem(KEY)) || BASE;
+	  // 每次刷新随机增加 3~17 人
+	  const added = Math.floor(Math.random() * 15) + 3;
+	  count += added;
+	  localStorage.setItem(KEY, count);
+	
+	  const el = document.getElementById('live-counter');
+	  if (!el) return;
+	
+	  function fmt(n) { return n.toLocaleString('en-US'); }
+	  el.textContent = '👁️ 已有 ' + fmt(count) + ' 名人类完成了基因溯源...';
+	
+	  // 每 18~35 秒随机 +1，模拟实时
+	  function tick() {
+	    count++;
+	    localStorage.setItem(KEY, count);
+	    el.textContent = '👁️ 已有 ' + fmt(count) + ' 名人类完成了基因溯源...';
+	    setTimeout(tick, Math.floor(Math.random() * 17000) + 18000);
+	  }
+	  setTimeout(tick, Math.floor(Math.random() * 8000) + 12000);
+	})();
+
+</script>
+</body>
+</html>
