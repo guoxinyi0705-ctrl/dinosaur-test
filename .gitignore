@@ -5,3 +5,10 @@
 夸夸.docx
 问卷+金句+动物.docx
 .claude/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
